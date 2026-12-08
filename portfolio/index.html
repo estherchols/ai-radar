@@ -19,9 +19,9 @@
     <nav aria-label="Site"><a href="/portfolio/" aria-current="page">Portfolio</a><a href="/airadar/">AI Radar</a><a href="/research/">Research</a><a href="/freeagents/">Free agents</a><a href="/ai101/">AI 101</a><a href="/#contact">Contact</a></nav>
   </div></header>
   <div class="pagehero">
-    <div class="status"><i></i>Four builds</div>
+    <div class="status"><i></i>Five builds</div>
     <h1>Port<span>folio</span></h1>
-    <p>Four AI builds and the decisions behind each one, plus how I work and one piece of proof for every skill.</p>
+    <p>Five AI builds and the decisions behind each one, plus how I work and one piece of proof for every skill.</p>
   </div>
 
   <section class="s">
@@ -37,7 +37,7 @@
     </div>
   </section>
   <section class="s" id="work">
-    <h2>Selected work<small>Four builds and the calls behind them</small></h2>
+    <h2>Selected work<small>Five builds and the calls behind them</small></h2>
     <div class="body work">
       <article class="case">
         <div>
@@ -45,13 +45,26 @@
           <h3>Why AI stalls inside companies</h3>
           <p>Companies keep buying AI and the people doing the work keep not using it. I wanted to know where it breaks.</p>
           <dl>
-            <dt>What I did</dt><dd>About 40 interviews with people building and deploying AI inside companies, including Databricks teams, vertical SaaS founders and a16z-backed startups. I built agents on a VPS to run the outreach, scheduling and notes.</dd>
+            <dt>What I did</dt><dd>About 40 interviews with people building and deploying AI inside companies, including Databricks teams, vertical SaaS founders and a16z-backed startups, plus the CEO and leadership team of HUMAIN. I built self-hosted agents to run the outreach, scheduling and notes, with a human review at each step.</dd>
             <dt>What I found</dt><dd>AI enters from the top, through the CEO or a vendor selling to the C-suite, and stalls with the staff. Nobody I spoke to had a working fix.</dd>
             <dt>Where it led</dt><dd>You can't plug AI into an organization. You either adapt the AI to the people or redesign the organization around it, and the real gains come from the redesign. I'm now writing the implementation playbook for that.</dd>
           </dl>
-          <a class="more" href="#">Read the full study</a>
+          <a class="more" href="/research/adoption/">Read the study</a>
         </div>
         <p class="margin">Bought at the top. Stuck at the desk.</p>
+      </article>
+
+      <article class="case">
+        <div>
+          <div class="tag"><span class="live">In progress</span> · Co-builder · Swift, Apple Intelligence, Claude</div>
+          <h3 id="career-pilot">Career Pilot</h3>
+          <p>An iOS AI career coach for students, covering recruiting, outreach and interview prep.</p>
+          <dl>
+            <dt>The decisions</dt><dd>Four subagents and 14 AI features, with the student's data kept on-device and Claude used only when the student opts in.</dd>
+            <dt>How I made it reliable</dt><dd>I designed 10 eval suites, rule-scored over 3 runs per model, for invented facts, prompt injection, unsafe links and missed crises. Fixing what the evals surfaced lifted the assistant's score from 57% to 93%. Crisis detection reached 40 of 40 once safety moved out of the prompt and into code.</dd>
+          </dl>
+        </div>
+        <p class="margin">57% to 93%, by fixing what the evals found.</p>
       </article>
 
       <article class="case">
@@ -62,7 +75,7 @@
           <dl>
             <dt>The decisions</dt><dd>One Telegram group as the only interface, so there is nothing new to open. Specialist agents for my morning brief, recruiting tracker, meeting follow-ups and club operations. Hosted in the cloud instead of on my laptop so it never sleeps. Spoken replies through free-tier text to speech, because the whole system had to cost nothing to run.</dd>
           </dl>
-          <a class="more" href="#">How it's built</a>
+          <a class="more" href="/freeagents/">See the Jarvis starter</a>
         </div>
       </article>
 
@@ -72,21 +85,21 @@
           <h3>Anchor</h3>
           <p>A WhatsApp-native AI companion for Alzheimer's caregivers.</p>
           <dl>
-            <dt>What happened</dt><dd>Placed 2nd runner-up.</dd>
+            <dt>What happened</dt><dd>Built from zero to a working prototype in one weekend and placed 2nd runner-up of 50 teams and 100+ Stanford students.</dd>
           </dl>
-          <a class="more" href="#">See the demo</a>
         </div>
       </article>
 
       <article class="case">
         <div>
-          <div class="tag"><span class="live">In progress</span> · CS 224V with Kenaj Washington</div>
+          <div class="tag"><span class="live">In progress</span> · CS 224V with Kenaj Washington · Product and domain lead</div>
           <h3>DealRoom</h3>
-          <p>An AI analyst that works through an M&amp;A data room and answers due diligence questions.</p>
+          <p>An agentic AI system that reads a full M&amp;A data room and returns a cited issues memo and a source-linked DCF.</p>
           <dl>
             <dt>Why I'm building it</dt><dd>I've sat in enough data rooms to know which questions decide a deal and how long it takes to answer them by hand.</dd>
+            <dt>My part</dt><dd>Product and domain lead. I interviewed private equity investors on which diligence steps they would trust an agent to run, and turned that into the product spec, the diligence schema, 8 to 10 red-flag rules such as change-of-control exits in customer contracts, and the DCF and comps template. My engineering partner builds ingestion and extraction.</dd>
+            <dt>How we test it</dt><dd>Evals for recall on planted issues, citation accuracy, and consistency when a clause changes, benchmarked against long-context, RAG and coding-agent baselines. Tested with 3 investment professionals on 2 deals. Every finding shows its rule, evidence and assumptions.</dd>
           </dl>
-          <a class="more" href="#">Follow the build</a>
         </div>
         <p class="margin">This is the tool I wanted on every deal I worked.</p>
       </article>
@@ -108,11 +121,11 @@
     <h2>Proof<small>One example per skill, or it's not listed</small></h2>
     <div class="body">
       <dl class="proof">
-        <div><dt>Customer empathy</dt><dd>About 40 interviews on how AI really gets adopted, and a finding nobody had a fix for. <a href="#">RDI study</a></dd></div>
-        <div><dt>Execution</dt><dd>Forty rounds of outreach, scheduling and notes, run by agents I built instead of by hand. <a href="#">RDI study</a></dd></div>
-        <div><dt>Technical fluency</dt><dd>A multi-agent system on my own Hermes agent, running every day. <a href="#">Jarvis</a></dd></div>
+        <div><dt>Customer empathy</dt><dd>About 40 interviews on how AI really gets adopted, and a finding nobody had a fix for. <a href="/research/adoption/">RDI study</a></dd></div>
+        <div><dt>Execution</dt><dd>Forty rounds of outreach, scheduling and notes, run by agents I built instead of by hand. <a href="/research/adoption/">RDI study</a></dd></div>
+        <div><dt>Technical fluency</dt><dd>Ten eval suites that took an AI assistant from 57% to 93%, and a multi-agent system on my own Hermes agent that runs every day. <a href="#career-pilot">Career Pilot</a></dd></div>
         <div><dt>Business judgment</dt><dd>Built Thai Union's corporate venture function from zero under a $30M mandate, and ran McKinsey and Bain engagements from the client side.</dd></div>
-        <div><dt>Communication</dt><dd>AI Radar, a weekly board that tags every price, deal and rule by which constraint on AI it moves. <a href="#">AI Radar</a></dd></div>
+        <div><dt>Communication</dt><dd>AI Radar, a weekly board that tags every price, deal and rule by which constraint on AI it moves. <a href="/airadar/">AI Radar</a></dd></div>
       </dl>
     </div>
   </section>
