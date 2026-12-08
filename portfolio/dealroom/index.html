@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What the evals caught in an M&amp;A data room · Esther Suebsubanant</title>
+<meta name="description" content="DealRoom eval results from CS 224V: an agent that reads an M&A data room, cites every number and flags where sources disagree. Precision 0.997 and recall 1.000 against SEC XBRL, 15 of 15 contract traps, and why most false conflicts were definitions, not extraction.">
+<meta property="og:title" content="What the evals caught in an M&amp;A data room">
+<meta property="og:description" content="DealRoom eval results: the model finds and cites, code computes, the analyst decides.">
+<meta property="og:image" content="https://esthercs.dev/portfolio/esther.jpg">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/writing.css">
+<style>
+.crumb{font-family:var(--mono);font-size:13px;color:var(--dim);margin:28px 0 0}
+.crumb a{color:var(--dim)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.flow div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.flow b{display:block;font-size:15px}
+.flow span{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.flow p{margin:6px 0 0;font-size:14.5px;color:var(--slate)}
+@media (max-width:640px){.flow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header><div class="in">
+    <a class="name" href="/"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#132033"/><circle cx="32" cy="32" r="20" fill="none" stroke="#5fb3aa" stroke-width="2.5"/><circle cx="32" cy="32" r="10" fill="none" stroke="#5fb3aa" stroke-width="2.5" opacity=".6"/><circle cx="44" cy="24" r="4" fill="#e3a248"/></svg>Esther Suebsubanant</a>
+    <nav aria-label="Site"><a href="/portfolio/" aria-current="page">Portfolio</a><a href="/airadar/">AI Radar</a><a href="/research/">Research</a><a href="/freeagents/">Free agents</a><a href="/ai101/">AI 101</a><a href="/#contact">Contact</a></nav>
+  </div></header>
+  <p class="crumb"><a href="/portfolio/">Portfolio</a> / <a href="/portfolio/#dealroom">DealRoom</a> / Eval results</p>
+  <div class="pagehero">
+    <div class="status"><i></i>Eval results · CS 224V · with Kenaj Washington</div>
+    <h1>What the evals caught in an <span>M&amp;A data room</span>.</h1>
+    <p>DealRoom reads a data room and gives a deal analyst every number a valuation depends on, with the page it came from and every place two sources disagree. These are the results of testing it against answer keys we wrote by hand, and what the failures taught us.</p>
+    <p class="sub">Development room: the 2022 Zendesk take-private, 26 public SEC filings · model: Claude Sonnet · in the paper the system is called TieOut</p>
+  </div>
+  <article class="art" id="main">
+    <div class="tldr">
+      <div class="eyebrow">The short version</div>
+      <p><strong>What worked.</strong> Splitting the job: the model finds each number and copies its quote, code does every comparison and calculation, and the analyst makes the call. Historical figures matched SEC data at precision 0.997 and recall 1.000, and every planted contract trap was caught with no false alarms.</p>
+      <p><strong>What we learned.</strong> Most errors were not extraction errors. They came from two correct numbers that measure different things, and from answer keys that were wrong. Fixing definitions and auditing the key moved the scores more than any prompt change.</p>
+    </div>
+
+    <div class="meter">
+      <div data-n="0.997 / 1.000"><b>Historical numbers</b><span>Precision and recall against the figures Zendesk itself tagged in SEC XBRL.</span></div>
+      <div data-n="15 / 15"><b>Contract traps</b><span>Planted traps handled as specified across 14 synthetic contracts, with 0 spurious items.</span></div>
+      <div data-n="12 vs 9"><b>Revenue math, of 12</b><span>Contracts whose 12-month revenue came out right when code computed it, against the same model doing the math itself.</span></div>
+    </div>
+
+    <h2>The problem</h2>
+    <p>When a company is bought, a private equity associate values it from the assumptions in its data room: revenue and growth, margins, debt, cash, contract terms. Each one has to be found, checked against its source, and compared with every other place it appears. That takes hours of page-by-page reading, and a missed disagreement can mean the valuation rests on a forecast the company itself no longer believes.</p>
+    <p>Our running example is real. The Zendesk merger proxy holds two management forecasts. The March 2022 case projects FY2023 revenue of $2,172M; the June 2022 case, prepared after bookings fell below plan, projects $1,961M. An analyst who copies the first table they find is about 10% too high, with no sign anything is wrong.</p>
+    <p>Asking a model to read the whole room does not fix this. Models lose facts in the middle of long inputs, do arithmetic inside the prompt, and blend two disagreeing sources into one fluent answer. A number that is usually right but cannot be traced to a page is of no use in front of an investment committee.</p>
+
+    <h2>The design the evals tested</h2>
+    <div class="flow">
+      <div><span>LLM</span><b>Finds and cites</b><p>Reads each chunk and returns every number with its period, basis, forecast case and a verbatim quote. Code checks that the quote is on the page.</p></div>
+      <div><span>Code</span><b>Computes and checks</b><p>Merges repeats, compares sources, works out implied growth, contract revenue and debt at close. No LLM in any check.</p></div>
+      <div><span>Analyst</span><b>Decides</b><p>Sees both numbers, both pages and the fact that would settle the difference. Judgment calls are settings, not built-in thresholds.</p></div>
+    </div>
+    <p>Every answer key was written independently of the system's output: SEC XBRL for historical numbers, contradictions I verified by hand against the filings, 30 analyst questions with 43 source quotes checked word for word, and 14 fictitious contracts no model could have seen in training.</p>
+
+    <h2>1. Choosing how to extract</h2>
+    <p>Before building anything on the data room we tested five extraction methods on CUAD, a set of contracts whose clauses lawyers have labelled. Chunked extraction, cutting each document into 12,000-character pieces and reading them one at a time, recalled the most clauses and held up best on long contracts, where reading the whole contract in one prompt fell 8 F1 points behind.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Method</th><th>Model</th><th>F1</th><th>Recall</th><th>Quotes verbatim</th></tr></thead>
+      <tbody>
+        <tr><td colspan="5"><span class="eyebrow">20 short contracts</span></td></tr>
+        <tr><td>Keyword search</td><td>none</td><td class="num">0.714</td><td class="num">0.727</td><td class="num">100%</td></tr>
+        <tr><td>Retrieval, top 3 passages</td><td>Claude Sonnet</td><td class="num">0.803</td><td class="num">0.800</td><td class="num">98%</td></tr>
+        <tr><td>Whole contract</td><td>Claude Sonnet</td><td class="num">0.871</td><td class="num">0.873</td><td class="num">98%</td></tr>
+        <tr><td>Whole contract</td><td>GPT-4.1</td><td class="num">0.878</td><td class="num">0.891</td><td class="num">89%</td></tr>
+        <tr><td><b>Chunked, 12k</b></td><td>Claude Sonnet</td><td class="num">0.866</td><td class="num"><b>0.927</b></td><td class="num">98%</td></tr>
+        <tr><td>SLIDERS</td><td>GPT-4.1</td><td class="num">0.401</td><td class="num">0.291</td><td class="num">75%</td></tr>
+        <tr><td colspan="5"><span class="eyebrow">30 long contracts</span></td></tr>
+        <tr><td>Whole contract</td><td>Claude Sonnet</td><td class="num">0.800</td><td class="num">0.843</td><td class="num">97%</td></tr>
+        <tr><td><b>Chunked, 12k</b></td><td>Claude Sonnet</td><td class="num"><b>0.882</b></td><td class="num"><b>0.907</b></td><td class="num">98%</td></tr>
+      </tbody>
+    </table></div>
+    <p>Two findings mattered beyond the ranking. GPT-4.1 paraphrased its quotes, so only 89% could be found word for word, and a quote you cannot find is a citation you cannot trust. And SLIDERS, a published research method, scored far below everything else. It would have been easy to write that off. Its saved outputs showed why instead: we had left its schema generation on, so it put most of its evidence in tables it designed itself, which our scorer never read. Reading those tables, with no rerun, lifts its recall from 0.29 to 0.76. The low score was our configuration, not the method, and we say so in the paper.</p>
+
+    <h2>2. Historical numbers</h2>
+    <p>We scored every extracted historical figure against the values Zendesk tagged in its own SEC XBRL filings.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Run</th><th>Precision</th><th>Recall</th></tr></thead>
+      <tbody>
+        <tr><td>v1, original total-debt key</td><td class="num">0.946</td><td class="num">0.989</td></tr>
+        <tr><td>v2, definitions in the prompt, corrected key</td><td class="num"><b>0.997</b></td><td class="num"><b>1.000</b></td></tr>
+        <tr><td>v2 after merging repeats</td><td class="num">0.994</td><td class="num">1.000</td></tr>
+        <tr><td>v3, five more metrics, 150 key values</td><td class="num">0.996</td><td class="num">1.000</td></tr>
+      </tbody>
+    </table></div>
+    <p>The jump from v1 to v2 was mostly not the system getting better. The total-debt answer key held only the noncurrent part of the convertible notes, and a later version of it had been built from our own extraction, which made it circular. Rebuilding the key from the company's current and noncurrent SEC tags fixed most of the gap. The lesson I took: an answer key is code, and it needs review like code.</p>
+
+    <h2>3. Finding where sources disagree</h2>
+    <p>Three checks run in plain code. One compares the same metric and period across documents. One takes a full-year forecast and the actuals to date and computes the growth the last quarter would need. One records the filings' own statements that results missed plan. All three found the hand-verified contradictions without being told where to look.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Case</th><th>Q3 to Q4 growth needed</th><th>Same step last year</th><th>Q4 growth year over year</th><th>Q3 actual year over year</th></tr></thead>
+      <tbody>
+        <tr><td><b>March 2022 case</b></td><td class="num">+20.6%</td><td class="num">+8.2%</td><td class="num">+33.9%</td><td class="num">+20.1%</td></tr>
+        <tr><td><b>June 2022 case</b></td><td class="num">+10.7%</td><td class="num">+8.2%</td><td class="num">+23.0%</td><td class="num">+20.1%</td></tr>
+      </tbody>
+    </table></div>
+    <p>The March case needs the fourth quarter to grow two and a half times faster than the same quarter did a year earlier. The June case is a near miss. We show both views and let the analyst decide what counts as implausible, because every threshold we were tempted to build in turned out to be a judgment call.</p>
+
+    <div class="callout hot">
+      <div class="eyebrow">The failure that taught the most</div>
+      <p>The cross-source check over-flagged at first: 94 flags on v2, and 45 on v3. I reviewed a sample of 10 flags where two actual figures disagreed. All 10 were the same mistake in different forms. A current balance compared with a total, par value with the deal price, an original note issue with the amount still outstanding, one department's headcount with the company's. None was a real conflict.</p>
+      <p>The fix was not a better prompt. Code now infers whether each balance is current, noncurrent or total and only compares like with like, and treats "$14 million" and $13,925 thousand as the same number. Flags fell from 45 to 17. Of the actual-figure flags left, one is worth an analyst's attention: a proxy supplement calls $1,606M "cash", more than three times the $496M balance-sheet line, because it also counts marketable securities. That is a definition difference, and the system shows it as one.</p>
+    </div>
+
+    <h2>4. Contracts no model has seen</h2>
+    <p>The Zendesk room has no customer contracts, and public filings may be in a model's training data. So I wrote 14 fictitious contracts as SEC-style exhibits, each with a trap an analyst would care about: two fee figures that disagree, a term ending months after close, an exit right with no fee, a prepaid multi-year deal, a change-of-control clause only a competitor buyer would trigger.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Test</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Fields against the approved key, exact match</td><td class="num"><b>169 / 169</b></td></tr>
+        <tr><td>Traps handled as specified</td><td class="num"><b>15 / 15</b></td></tr>
+        <tr><td>Spurious clauses reported</td><td class="num">0</td></tr>
+        <tr><td>12-month revenue, computed in code</td><td class="num"><b>12 / 12</b></td></tr>
+        <tr><td>12-month revenue, same model doing the math</td><td class="num">9 / 12</td></tr>
+        <tr><td>Agreement across 3 fresh runs</td><td class="num">100%</td></tr>
+        <tr><td>One deciding term changed, answer flips correctly</td><td class="num">6 / 6</td></tr>
+        <tr><td>Contracts reworded, fields and traps</td><td class="num">169 / 169 · 15 / 15</td></tr>
+        <tr><td>Contracts found among 40 documents, parser label then title rule</td><td class="num">8 / 14 → 14 / 14</td></tr>
+      </tbody>
+    </table></div>
+    <p>The revenue rows are the point. Asked to compute each contract's revenue in the 12 months after close, the model left out the renewal outcome of a contract ending mid-year, treated unknown usage above a minimum as zero, and counted an exit fee as revenue. The code computing the same figures from the extracted inputs made none of those errors. Across the book, a quick read says $59.0M a year. The contracts commit $45.6 to 46.2M, and up to $59.2 to 59.8M only if every customer stays. That gap is the conversation an investment committee should be having.</p>
+
+    <h2>5. Debt at close</h2>
+    <p>From the debt pages of the latest 10-Q, the system extracts each convertible note's principal, conversion rate and change-of-control terms, and code computes the cash needed at close. Both notes can be put back at par, so $1,299.2M of principal is due. But at the $77.50 deal price the 2023 notes are in the money: converting them is worth $183.3M against $149.2M par. Settlement therefore needs $1,333.3M before make-whole adjustments, and it matches a hand calculation from the filings. The make-whole tables sit in indentures that are not in the room, so they become a request to the seller rather than a guess.</p>
+
+    <h2>What is still open</h2>
+    <ul>
+      <li><strong>Question answering.</strong> We are comparing three ways to answer 30 analyst questions: a coding agent reading the raw filings, text-to-SQL over the extracted tables, and SUQL over the same tables, three runs each with bootstrap intervals. Final scoring is with my teammate, and I will add the numbers here when they are in.</li>
+      <li><strong>One room.</strong> We developed on one data room. Two held-out rooms are reported only in aggregate.</li>
+      <li><strong>Clean contracts.</strong> The synthetic contracts are rendered from templates, so a perfect score shows the fields, traps and arithmetic work, not how the system does on messy real agreements.</li>
+      <li><strong>One expert.</strong> I wrote the answer keys. A second labeller would tighten them.</li>
+    </ul>
+
+    <h2>What I would tell another PM building with AI</h2>
+    <ul>
+      <li><strong>Write definitions before you score.</strong> Most "errors" were two correct numbers that measure different things. Agreeing what net cash or capex means up front mattered more than any prompt change.</li>
+      <li><strong>Audit the answer key.</strong> A wrong key will move your headline metric more than a better model will.</li>
+      <li><strong>Keep arithmetic out of the prompt.</strong> Let the model find and quote; let code compute. The 12 versus 9 result is the cheapest reliability gain we found.</li>
+      <li><strong>Look at the failures before you trust the score.</strong> Ten flags reviewed by hand found one pattern behind all of them. The low SLIDERS score was a configuration bug, not a verdict on the method.</li>
+    </ul>
+
+    <h2>My part</h2>
+    <p>I was the product and domain lead. I interviewed private equity investors on which diligence steps they would trust an agent with, wrote the product spec, the metric definitions and the fixed metric list, verified the known contradictions against the filings, wrote the 30 analyst questions, labelled the conflict flags, and built the contract and debt evaluations, including the 14 synthetic contracts and their traps. Kenaj Washington built ingestion, extraction, reconciliation, the conflict checks and the question-answering pipeline, and ran the extraction experiment and the final scoring.</p>
+
+    <div class="next">
+      <a href="/portfolio/#dealroom"><div class="eyebrow">Back to</div><b>Portfolio</b><span>DealRoom and the other builds, with the calls behind them.</span></a>
+      <a href="/portfolio/career-pilot/"><div class="eyebrow">Related</div><b>Career Pilot, torn down</b><span>Ten eval suites that took an AI assistant from 57% to 93%.</span></a>
+    </div>
+  </article>
+  <footer><span>Esther Suebsubanant</span><span><a href="/">esthercs.dev</a> · <a href="mailto:esthercs@stanford.edu">esthercs@stanford.edu</a></span></footer>
+</div>
+</body>
+</html>
