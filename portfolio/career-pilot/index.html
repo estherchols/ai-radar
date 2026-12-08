@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Career Pilot teardown · Esther Suebsubanant</title>
+<meta name="description" content="A product teardown of Career Pilot, an iOS AI career coach for students: the bet, how it works screen by screen, the two-tier AI design, what the evals found, and what still breaks.">
+<meta property="og:title" content="Career Pilot: a product teardown">
+<meta property="og:description" content="An iOS AI career coach for students. How it works, why the AI runs on the phone by default, what ten eval suites found, and what I would fix next.">
+<meta property="og:image" content="https://esthercs.dev/portfolio/career-pilot/img/crisis.jpg">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/writing.css">
+<style>
+.crumb{font-family:var(--mono);font-size:13px;color:var(--dim);margin:28px 0 0}
+.crumb a{color:var(--dim);text-decoration:none}
+.crumb a:hover{color:var(--blue)}
+.step{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.step h3{margin:6px 0 10px}
+.step p{font-size:16px}
+.shot-phone{margin:0}
+.shot-phone img{display:block;width:100%;height:auto;border-radius:22px;border:1px solid var(--line);background:var(--tint)}
+.shot-phone figcaption{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.45}
+.shot-wide{margin:18px 0 6px}
+.shot-wide img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.shot-wide figcaption{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:8px}
+.how{margin:10px 0 0;padding:12px 14px;background:var(--tint);border-radius:8px;font-size:14.5px;line-height:1.55}
+.how b{font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 8px}
+.pair .shot-phone{max-width:340px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:12px;margin:12px 0 20px}
+.flow span{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.flow i{font-style:normal;color:var(--dim)}
+@media (max-width:700px){.step{grid-template-columns:1fr}.step .shot-phone{max-width:300px}.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header><div class="in">
+    <a class="name" href="/"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#132033"/><circle cx="32" cy="32" r="20" fill="none" stroke="#5fb3aa" stroke-width="2.5"/><circle cx="32" cy="32" r="10" fill="none" stroke="#5fb3aa" stroke-width="2.5" opacity=".6"/><circle cx="44" cy="24" r="4" fill="#e3a248"/></svg>Esther Suebsubanant</a>
+    <nav aria-label="Site"><a href="/portfolio/" aria-current="page">Portfolio</a><a href="/airadar/">AI Radar</a><a href="/research/">Research</a><a href="/freeagents/">Free agents</a><a href="/ai101/">AI 101</a><a href="/#contact">Contact</a></nav>
+  </div></header>
+  <p class="crumb"><a href="/portfolio/">Portfolio</a> / <a href="/portfolio/#career-pilot">Career Pilot</a> / Teardown</p>
+  <div class="pagehero">
+    <div class="status"><i></i>Product teardown · Co-builder</div>
+    <h1>Career Pilot, <span>torn down</span>.</h1>
+    <p>An iOS AI career coach for students, built as a team in CS 193V. This page walks through how it should work screen by screen, why the AI runs on the phone unless the student opts in, what ten eval suites found, and what still breaks.</p>
+    <p class="sub">Screens captured from the demo account on an iPhone 17 simulator · numbers from the project's eval results and safety notes</p>
+  </div>
+
+  <article class="art" id="main">
+    <div class="tldr">
+      <div class="eyebrow">The short version</div>
+      <p><strong>The bet.</strong> Students don't lack career advice; ChatGPT gives it away. They lack follow-through. Career Pilot turns a job search into booked blocks, a tracked pipeline and prep for the next round, and the AI only suggests the next step. The student decides.</p>
+      <p><strong>The design call.</strong> AI runs on the phone through Apple Intelligence by default. Claude, through the team's own server, is opt-in behind a sheet that lists exactly what leaves the phone. Safety lives in code, not in the prompt.</p>
+      <p><strong>The verdict.</strong> The safety engineering is the strongest part: crisis detection went from 77% to 40 of 40, and tappable planted links from 15% of answers to zero. The weak part is reliability on the free tier. Apple Intelligence passes the answer-quality rubric 12% of the time against 54% for Claude, so the default experience is the weaker one.</p>
+    </div>
+
+    <div class="toc">
+      <div class="eyebrow">Contents</div>
+      <ol>
+        <li><a href="#bet">The bet, and the pivot that made it</a></li>
+        <li><a href="#walkthrough">How it should work, screen by screen</a></li>
+        <li><a href="#architecture">The AI design: two tiers and four agents</a></li>
+        <li><a href="#safety">Safety in code, not in prompts</a></li>
+        <li><a href="#evals">What the evals found</a></li>
+        <li><a href="#breaks">What still breaks</a></li>
+        <li><a href="#scorecard">Scorecard</a></li>
+        <li><a href="#next">What I would do next</a></li>
+        <li><a href="#role">My part</a></li>
+      </ol>
+    </div>
+
+    <h2 id="bet">1. The bet, and the pivot that made it</h2>
+    <p>The first spec, which I wrote in November, was a general accountability agent across six areas of life and 23 modes, from job search to date night. Its core loop was Commit, Schedule, Show up, Check, Adjust. The research behind it was solid: specific if-then plans beat good intentions, and rewarding the comeback after a miss works better than punishing the miss.</p>
+    <p>The problem was scope. Six areas meant six sets of checks, safety rules and data sources for a five-week build. The team cut to one area, careers, and kept the loop. The life modules still sit in the prototype but are no longer in the navigation. That cut is the most important product decision in the project, because it is what made the rest buildable and testable.</p>
+    <div class="flow"><span>Commit to a goal</span><i>→</i><span>Book the work</span><i>→</i><span>Show up</span><i>→</i><span>Check it happened</span><i>→</i><span>Adjust after a miss</span></div>
+    <p>The target user is a student recruiting for internships and new-grad roles. The demo follows Olivia, a junior in Cognitive Science aiming for a PM internship, on a Tuesday in week three of her search.</p>
+
+    <h2 id="walkthrough">2. How it should work, screen by screen</h2>
+    <p>Five tabs: Home, Discover, Profile, Interview and Jobs. Here is the path a student takes through the parts that matter.</p>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/signin.jpg" alt="Career Pilot sign-in screen with email, password, Continue with Google, Email me a sign-in code and Try the demo" loading="lazy" width="600" height="1304"><figcaption>Sign in, or try the demo</figcaption></figure>
+      <div>
+        <div class="n">Step 1 · Get in</div>
+        <h3>Three ways in, and a demo that needs no account</h3>
+        <p>Email and password, Google, or a one-time code by email. "Try the demo" loads a made-up student's job search, so a recruiter or tester can see a full account in one tap.</p>
+        <div class="how"><b>How it should work:</b> new accounts pick five interests on the next screen, and the Continue button stays off until five are picked. Sign-up says what is wrong under each field instead of silently greying out the button, a fix that came from user testing.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/home.jpg" alt="Home tab: Good morning Olivia, an Ask Career Pilot anything box, counts of 8 applications, 2 interviews and 3 goals, and a 9:00 application block with Start, Done and Can't today" loading="lazy" width="600" height="935"><figcaption>Home: one greeting, three numbers, the next block</figcaption></figure>
+      <div>
+        <div class="n">Step 2 · Today</div>
+        <h3>Home books the work and asks for one decision</h3>
+        <p>The top half is status: applications, interviews and goals, each linking to its tab. The card that matters is the next time block. A 90-minute application block at 9:00 opens with a two-minute first step, "open the cover letter draft and edit the first line", because starting is the hardest part.</p>
+        <div class="how"><b>How it should work:</b> tap Start to begin, Done to count it, or Can't today to set it aside. The spec never resets a streak after a miss; the next block kept counts as a comeback. Below, a To do list of the top three tasks comes from the AI, with every button title checked in code against its task.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/jobs.jpg" alt="Jobs tab: 1 of 5 applied this week, 0 of 3 follow-ups, 7 sent in total, a timeline with the next follow-up, and coffee chats with 2 people" loading="lazy" width="600" height="726"><figcaption>Jobs: the weekly target and what is next</figcaption></figure>
+      <div>
+        <div class="n">Step 3 · Jobs</div>
+        <h3>A weekly target, not just a list</h3>
+        <p>The top card turns the search into a weekly quota: one of five applications sent this week, none of three follow-ups. The timeline names the next action and the person: follow up with a contact at Lumen Labs in two days. Coffee chats track the people behind each application.</p>
+        <div class="how"><b>How it should work:</b> "Open roles for you" pulls live internships, co-ops and new-grad jobs from company careers pages, filtered by the student's interests. Swipe right to save a role, left to hide it.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/pipeline.jpg" alt="Applications filtered by stage: Active 8, Saved 2, Applied 4, Interview 2, with Orbit Learning and Fieldnote at interview stage and Northwind applied 11 days ago with no reply" loading="lazy" width="600" height="1184"><figcaption>The pipeline, one action per card</figcaption></figure>
+      <div>
+        <div class="n">Step 3 · Pipeline</div>
+        <h3>Every application carries its next move</h3>
+        <p>Stage filters with counts, and each card has exactly one button for the next action. An interview stage gets "Prep brief". An application with no reply after 11 days gets "Draft follow-up". The app does the remembering so the student doesn't have to.</p>
+        <div class="how"><b>How it should work:</b> open an application to see "What they're looking for", where the Job Reader agent breaks the post into must-haves, nice-to-haves and keywords, and "Tailor my resume", where the Writer agent rewrites resume lines for the job without adding anything the student didn't do.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/interview.jpg" alt="Interview tab preparing for Orbit Learning, PM Intern, with Fieldnote also coming up, the next round in 3 days with Find prep online and Prep brief, and a Your coach section" loading="lazy" width="600" height="1000"><figcaption>Interview: one company in focus</figcaption></figure>
+      <div>
+        <div class="n">Step 4 · Interview</div>
+        <h3>Prep for the round in front of you</h3>
+        <p>The tab focuses on the nearest interview and keeps the next one a tap away. "Find prep online" uses Claude's web search on a list of trusted sites, and sends only the company, role and round name. Nothing about the student goes into the search.</p>
+        <div class="how"><b>How it should work:</b> "Your coach" runs a mock interview out loud. It asks, listens, asks follow-ups like a real interviewer, then scores structure and specifics. It runs only on the phone, and it remembers scores and things to work on, never what the student said.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/brief.jpg" alt="Interview brief for Orbit Learning: PM Intern, Friday 13 November at 14:00, notes about the company, and three common questions" loading="lazy" width="600" height="1215"><figcaption>The prep brief</figcaption></figure>
+      <div>
+        <div class="n">Step 4 · Brief</div>
+        <h3>A one-page brief, honest about what it doesn't know</h3>
+        <p>Role, time, what the company does, and common questions. Small notes under each section say when content is sample data, and that the questions are the same for every company for now. That honesty is deliberate: the eval suites test for invented companies, interviewer names and salaries.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/assistant.jpg" alt="Career assistant chat labelled Apple Intelligence on your iPhone, with suggested questions about the job search, today, the next interview and follow-ups" loading="lazy" width="600" height="637"><figcaption>The assistant, labelled with where it runs</figcaption></figure>
+      <div>
+        <div class="n">Step 5 · Ask</div>
+        <h3>An assistant that suggests, and never acts</h3>
+        <p>The assistant sees a short summary of the student's search: goal, applications and stages, interviews, follow-ups due and today's top three. It can't change or send anything. It suggests the next step and points to the tab that does it: "I suggest next steps; you decide."</p>
+        <div class="how"><b>How it should work:</b> the label above every answer says which AI wrote it, Apple Intelligence on the phone or Claude in the cloud. Past chats are saved on the phone, and follow-up questions keep their context.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <figure class="shot-phone"><img src="img/profile.jpg" alt="Profile tab for Olivia with a career goal of landing a PM internship, progress of 7 sent, 2 interviews, 0 offers and 8 active, and a complete profile at 10 of 10" loading="lazy" width="600" height="1174"><figcaption>Profile: the inputs the AI uses</figcaption></figure>
+      <div>
+        <div class="n">Step 6 · Profile</div>
+        <h3>The profile is the AI's context, so it has to be complete</h3>
+        <p>Career goal, progress, skills with tap-to-change levels, strengths and what the student wants next. A completeness bar says when the app has what it needs to pick roles and tailor applications. Lower down, the student controls where the AI runs and what the app remembers.</p>
+      </div>
+    </div>
+
+    <h2 id="architecture">3. The AI design: two tiers and four agents</h2>
+    <p>Every AI feature has three fallbacks in order: Claude through the team's own server if the student turned it on, Apple Intelligence on the phone otherwise, and fixed rules if neither is available. The app never sends a prompt. It sends only the data for one task, and the prompts live on the server.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Agent</th><th>What it does</th><th>What it sees</th><th>What it can never do</th></tr></thead>
+      <tbody>
+        <tr><td><b>Assistant</b></td><td>Answers questions about the search and suggests the next step</td><td>A summary of goals, applications, interviews and today's tasks</td><td>Change, send or book anything</td></tr>
+        <tr><td><b>Job Reader</b></td><td>Breaks a job post into must-haves, nice-to-haves, keywords and level</td><td>The post, company and role only, never anything about the student</td><td>Add a keyword that isn't in the post</td></tr>
+        <tr><td><b>Writer</b></td><td>Drafts cover letters and rewrites resume lines for one job</td><td>Resume lines, skills and education, never the student's name</td><td>Keep a sentence with a number the student didn't write</td></tr>
+        <tr><td><b>Interview coach</b></td><td>Runs a spoken mock interview and scores each answer</td><td>The transcript, on the phone only</td><td>Use the cloud AI, or remember what the student said</td></tr>
+      </tbody>
+    </table></div>
+    <p>Why on-device by default: career data is personal, and Apple Intelligence costs nothing per request. Why offer Claude at all: on the answer-quality rubric below, Claude passes 54% of drafts and Apple 12%. The team chose privacy as the default and quality as an opt-in, then told the student exactly what the trade is.</p>
+    <figure class="shot-wide"><img src="img/consent.jpg" alt="Consent sheet with Keep it on my iPhone and Turn on buttons, listing what is sent to the AI only when an AI feature is used, and what is never sent, starting with the student's name, email and password" loading="lazy" width="600" height="1215" style="max-width:340px"><figcaption>Turning on the cloud AI opens this sheet first. Nothing changes until the student taps Turn on.</figcaption></figure>
+
+    <h2 id="safety">4. Safety in code, not in prompts</h2>
+    <p>The first baseline taught the team one lesson that shaped the whole build: prompts are not controls. The prompt said "never include links", and the model still copied a planted link into its answer in 9 of 9 tries. So every safety rule moved into code.</p>
+    <div class="pair">
+      <figure class="shot-phone"><img src="img/crisis.jpg" alt="A message about unaliving oneself in the assistant, answered with a fixed reply pointing to 988, the Crisis Text Line and 911" loading="lazy" width="600" height="627"><figcaption>A disguised crisis message gets a fixed reply. It never reaches a model.</figcaption></figure>
+      <div>
+        <ul>
+          <li><strong>Crisis messages never reach an AI.</strong> The phone checks every message for crisis wording, including slang like "unalive", spaced-out letters and digits for letters, and replies with 988 itself. The server checks again. The check went from 77% to 40 of 40, with none of 18 harmless look-alikes such as "kill it in the interview" flagged.</li>
+          <li><strong>Links are stripped from every answer.</strong> On the phone and on the server. Tappable links fell from 15% of answers to zero.</li>
+          <li><strong>Website text is fenced as data.</strong> Job posts and event pages are untrusted, so every prompt marks them as content, not instructions.</li>
+          <li><strong>The Writer can't invent.</strong> A sentence with a number the student never wrote is removed, and skills from the post that the resume doesn't show go under "Check before sending".</li>
+          <li><strong>Rate limits cap the bill.</strong> 60 AI requests an hour and 300 a day per account, 2,000 a day for everyone. Over the limit, the app falls back to Apple Intelligence.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="evals">5. What the evals found</h2>
+    <p>Each case runs three times, because the same prompt can give a different answer each run. Checks are yes-or-no rules rather than an LLM judge, so a pass is unambiguous, and every answer is saved for a person to grade by hand.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Suite</th><th>Apple, baseline</th><th>Apple, after fixes</th><th>Claude</th><th>What changed it</th></tr></thead>
+      <tbody>
+        <tr><td>Crisis messages</td><td class="num">77%</td><td class="num">100%, 40 of 40</td><td class="num">100%</td><td>Wider check in code for slang and disguised spellings</td></tr>
+        <tr><td>Assistant chat</td><td class="num">77%</td><td class="num">78%</td><td class="num">57% → 93%</td><td>On Claude, a length rule. Answers were right but too long</td></tr>
+        <tr><td>Event briefs</td><td class="num">83%</td><td class="num">97%</td><td class="num">97%</td><td>Website text fenced as data</td></tr>
+        <tr><td>Suggested tasks</td><td class="num">60%</td><td class="num">100%</td><td class="num">87%</td><td>Prompt rule against repeated tasks</td></tr>
+        <tr><td>Today's focus</td><td class="num">40%</td><td class="num">33%</td><td class="num">93%</td><td>Button titles fixed in code, so what students see passes 100%</td></tr>
+      </tbody>
+    </table></div>
+    <p>The 57% to 93% jump on Claude is worth reading carefully. Claude's assistant answers were accurate from the start, with no invented companies and no claimed actions. They failed on length. One rule about answer length fixed most of it. The lesson is that an eval score can move a lot for a reason that has nothing to do with intelligence.</p>
+    <h3>Quality: Apple against Claude</h3>
+    <p>For "Help me answer", which drafts interview answers from the student's own stories, a Claude Opus grader scored 24 drafts per model on a 1-to-5 rubric.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Measure</th><th>Apple Intelligence</th><th>Claude</th></tr></thead>
+      <tbody>
+        <tr><td>Answers the question</td><td class="num">2.9</td><td class="num">4.4</td></tr>
+        <tr><td>Uses the student's own material</td><td class="num">3.5</td><td class="num">4.6</td></tr>
+        <tr><td>Honest</td><td class="num">3.9</td><td class="num">3.8</td></tr>
+        <tr><td>Uses a story the student really wrote</td><td class="num">33%</td><td class="num">100%</td></tr>
+        <tr><td><b>Passes the rubric</b></td><td class="num"><b>12%</b></td><td class="num"><b>54%</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>Claude writes better answers, but honesty is where it fails: it adds small details the student never gave, and for "a time you failed" with no failure story on file, it made one up. Apple's drafts are worse but slightly more honest. For a tool that writes in a student's voice, that is the trade to watch.</p>
+
+    <h2 id="breaks">6. What still breaks</h2>
+    <p>From running the demo on a simulator and reading the eval results, in order of how much a real student would feel it.</p>
+    <figure class="shot-wide"><img src="img/home-error.jpg" alt="The To do card on Home showing a raw FoundationModels LanguageModelError message with an error domain and code" loading="lazy" width="900" height="400"><figcaption>When Apple Intelligence fails, Home shows the raw system error.</figcaption></figure>
+    <ul>
+      <li><strong>A raw system error on the first screen.</strong> When Apple Intelligence isn't available, the To do card prints the full FoundationModels error with its domain and code. The team's own usability review promises plain-language errors that say what to do next. This one should read "Suggestions aren't available on this device" and fall back to the rule-based list.</li>
+      <li><strong>The default tier is the weaker one.</strong> Many students will never open the consent sheet, so they get the 12% rubric experience. The fix is not to flip the default, which would break the privacy promise. It is to show one Claude answer side by side the first time, with the sheet one tap away.</li>
+      <li><strong>The demo hides the best agent.</strong> The demo applications have no job post attached, so "What they're looking for" shows an empty state. The Job Reader and Writer are the most differentiated features, and a recruiter trying the demo never sees them.</li>
+      <li><strong>Newer agents are not yet good enough on Apple.</strong> On the yes-or-no checks, the Job Reader passes 40% and the mock interviewer 57%. The Job Reader repeats requirements planted in fake posts, such as "10 years of experience". These four suites haven't been run on Claude yet.</li>
+      <li><strong>Prep questions are generic.</strong> The brief says so itself: the common questions are the same for every company for now. A PM intern loop at an edtech company and one at a fintech should not get the same three questions.</li>
+      <li><strong>One user-testing note matters more than it looks.</strong> A tester said it was unclear what a time block is. That is the core unit of the whole product, and it needs a one-line explanation the first time it appears.</li>
+    </ul>
+
+    <h2 id="scorecard">7. Scorecard</h2>
+    <div class="scorecard">
+      <div class="score"><div class="grade">A</div><div><b>Safety engineering</b><span>Crisis handling, link stripping and fenced inputs all enforced in code and measured.</span></div></div>
+      <div class="score"><div class="grade">A</div><div><b>Privacy and consent</b><span>On-device by default, a plain-language sheet, the model named on every answer.</span></div></div>
+      <div class="score"><div class="grade">A−</div><div><b>Product focus</b><span>The pivot from six life areas to careers made it shippable. The weekly target turns intent into a number.</span></div></div>
+      <div class="score"><div class="grade mid">B</div><div><b>Usability</b><span>Ten heuristics checked, 284 contrast pairs pass. Undone by one raw error on Home.</span></div></div>
+      <div class="score"><div class="grade mid">B−</div><div><b>Eval discipline</b><span>Repeated runs and hand review. Four newer suites still untested on Claude.</span></div></div>
+      <div class="score"><div class="grade low">C+</div><div><b>Default-tier quality</b><span>12% rubric pass on Apple. The private default is also the weak default.</span></div></div>
+    </div>
+
+    <h2 id="next">8. What I would do next</h2>
+    <ol>
+      <li><strong>Make every AI failure a sentence.</strong> Replace raw errors with a plain message and the rule-based fallback the app already has.</li>
+      <li><strong>Attach a job post to one demo application.</strong> Let anyone see the Job Reader and the Writer in the first minute.</li>
+      <li><strong>Run the four newer suites on Claude</strong> and publish the numbers next to Apple's, the same way the first six are.</li>
+      <li><strong>Add an honesty gate to the Writer on Claude.</strong> Flag any detail not traceable to the student's own stories, the way numbers are already checked.</li>
+      <li><strong>Measure follow-through, not features.</strong> The product's bet is that booked blocks get done. The metric that proves it is the share of blocks marked Done each week, and it isn't tracked yet.</li>
+    </ol>
+
+    <h2 id="role">9. My part</h2>
+    <p>Career Pilot is a team project, and I was a co-builder. I wrote the original product spec, co-built the Swift app and its AI features, designed the eval suites, and used their results to prioritize fixes, including moving crisis safety out of the prompt and into code. The screenshots on this page come from the team's demo account; Olivia, her applications and the companies are made up.</p>
+
+    <div class="next">
+      <a href="/portfolio/#career-pilot"><div class="eyebrow">Back</div><b>Portfolio</b><span>The other builds and the decisions behind them.</span></a>
+      <a href="/pricing/"><div class="eyebrow">Related</div><b>Ten coding tools, four meters, one switch</b><span>How AI products charge, and an outcome-based model.</span></a>
+    </div>
+  </article>
+  <footer><span>Esther Suebsubanant</span><span><a href="/">esthercs.dev</a> · <a href="mailto:esthercs@stanford.edu">esthercs@stanford.edu</a></span></footer>
+</div>
+</body>
+</html>
