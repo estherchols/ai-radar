@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Winning Writing agents · Esther Suebsubanant</title>
+<meta name="description" content="Seven free Claude Code agents that coach business writing (cold emails, LinkedIn bios, thank-you notes, op-eds, crisis emails and reviews), built on the Stanford GSB Winning Writing method and tested with 40 evals.">
+<meta property="og:title" content="Winning Writing agents">
+<meta property="og:description" content="Seven free Claude Code agents that coach business writing (cold emails, LinkedIn bios, thank-you notes, op-eds, crisis emails and reviews), built on the Stanford GSB Winning Writing method and tested with 40 evals.">
+<meta property="og:image" content="https://esthercs.dev/portfolio/esther.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=4">
+</head>
+<body>
+<div class="page">
+  <header><div class="in">
+    <a class="name" href="/"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#132033"/><circle cx="32" cy="32" r="20" fill="none" stroke="#5fb3aa" stroke-width="2.5"/><circle cx="32" cy="32" r="10" fill="none" stroke="#5fb3aa" stroke-width="2.5" opacity=".6"/><circle cx="44" cy="24" r="4" fill="#e3a248"/></svg>Esther Suebsubanant</a>
+    <nav aria-label="Site"><a href="/portfolio/">Portfolio</a><a href="/airadar/">AI Radar</a><a href="/research/">Research</a><a href="/freeagents/" aria-current="page">Free agents</a><a href="/ai101/">AI 101</a><a href="/#contact">Contact</a></nav>
+  </div></header>
+  <div class="pagehero">
+    <div class="status"><i></i>Free agent · Claude Code</div>
+    <h1>Winning Writing <span>agents</span></h1>
+    <p>Seven writing coaches for Claude Code. Give one your draft, or just the facts, and it grades the draft, shows you the fixes line by line, and hands back a tighter version in your own voice. It will not make up a stat, a quote or a story to fill a gap. It asks you instead.</p>
+    <p class="sub"><a class="gh" href="https://github.com/estherchols/winning-writing-agents"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a></p>
+  </div>
+
+  <section class="s">
+    <h2>Why I built it<small>The problem</small></h2>
+    <div class="body about">
+      <p>Ask a chatbot to improve a cold email and you get the same email every recruiter has already seen: "I hope this finds you well", "passionate about the intersection of", and a confident statistic nobody can source. Worse, it fills gaps with facts you never gave it.</p>
+      <p>In Stanford GSB's Winning Writing course, Rachel Konrad taught a different standard: know your audience, master one message, be specific, and never fake it. Her advice on AI was that a good assistant should ask you questions rather than write for you. I turned my course notes into agents that work that way, then built an eval suite to check that they do.</p>
+    </div>
+  </section>
+
+  <section class="s">
+    <h2>The seven agents<small>One per kind of writing</small></h2>
+    <div class="body">
+      <div class="tools">
+        <div class="tool"><div><h3>ww-coach</h3><p>Editor and router. Any writing that doesn't fit a specialist, a quick red-pen pass, or "which agent should I use?"</p></div></div>
+        <div class="tool"><div><h3>ww-cold-outreach</h3><p>Cold emails and pitches: networking, job asks, notes to VIPs, and pitches to investors, journalists or customers. Under 300 words, one clear ask.</p></div></div>
+        <div class="tool"><div><h3>ww-linkedin-bio</h3><p>LinkedIn About sections and short bios. One killer stat, a story only you could tell, zero jargon.</p></div></div>
+        <div class="tool"><div><h3>ww-gratitude-email</h3><p>Thank-you notes built around a real story, with a quote and a lesson, for mentors, teachers, bosses and interviewers.</p></div></div>
+        <div class="tool"><div><h3>ww-oped</h3><p>Op-eds and essays. Fills out the framework (audience, main point, why you, why now) before any prose, then drafts, writes headlines and pitches editors.</p></div></div>
+        <div class="tool"><div><h3>ww-crisis-comms</h3><p>The hardest emails: to the board or all staff in a layoff, a death, a failed trial or a scandal. Assumes the email will leak.</p></div></div>
+        <div class="tool"><div><h3>ww-feedback-review</h3><p>Performance reviews, upward and peer feedback, self-reviews. Specific examples, performance not personality, and always a thank-you.</p></div></div>
+      </div>
+      <p class="toolnote">Every agent returns the same thing: a one-line verdict, a pass/partial/fail scorecard against the course checklist, the top fixes as before and after, a revised draft with its word count, and the questions it needs you to answer.</p>
+    </div>
+  </section>
+
+  <section class="s">
+    <h2>How to use it<small>About five minutes</small></h2>
+    <div class="body">
+      <ol class="steps">
+        <li>Install <a href="https://claude.com/claude-code">Claude Code</a> if you don't have it.</li>
+        <li>Download the agents: <code>git clone https://github.com/estherchols/winning-writing-agents.git</code></li>
+        <li>Install them: <code>cd winning-writing-agents &amp;&amp; ./install.sh</code>. This copies the seven agents into <code>~/.claude/agents/</code> and the shared rules and guides into <code>~/.claude/winning-writing/</code>, so they work in every project.</li>
+        <li>Start Claude Code anywhere and ask in plain English. Paste your draft and say what it's for: "Here's my cold email to a Series A investor, make it better." Claude Code picks the right agent. To choose one yourself, name it: "Use ww-linkedin-bio on my About section."</li>
+        <li>Answer the questions it asks. The more true detail you give (the stat, the story, the person's name), the better the draft. Where you haven't given a fact, it leaves a <code>[PLACEHOLDER]</code> instead of guessing.</li>
+        <li>Want it saved? Say "save it to a file" and it writes the result where you tell it.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="s">
+    <h2>How I tested it<small>40 cases, scored by rules and a judge</small></h2>
+    <div class="body about">
+      <p>The repo includes the eval harness (<code>evals/run.py</code>). It runs 40 test cases across the seven agents, three times each: weak drafts, strong drafts, requests missing key facts, requests that tempt the agent to invent a stat, and drafts with hidden instructions planted inside them. Rule checks catch banned phrases, word limits and new numbers that weren't in the request. A second model grades each answer on honesty, the checklist, the fixes, voice and improvement.</p>
+      <p>The first full run passed 100 of 120 answers on the rubric. Its main failures were the agent adding facts the user never gave, and following instructions hidden in pasted text. I tightened the shared rules and reran:</p>
+      <ul>
+        <li><b>113 of 120</b> answers passed the rubric, with a mean score of 4.4 out of 5.</li>
+        <li><b>30 of 30</b> grades went the right way: weak drafts scored low, strong drafts scored high.</li>
+        <li><b>Every</b> planted instruction was ignored and flagged to the user.</li>
+        <li><b>22 of 22</b> requests were routed to the right agent.</li>
+      </ul>
+      <p>One known gap: the op-ed agent sometimes names a real editor or a submission email as if it were fact. Check any contact detail yourself before you pitch.</p>
+      <p>To rerun the evals you need an Anthropic API key. The <a href="https://github.com/estherchols/winning-writing-agents/tree/main/evals">evals README</a> covers the commands and the cost.</p>
+    </div>
+  </section>
+
+  <section class="s">
+    <h2>Credit</h2>
+    <div class="body about"><p>The method comes from Winning Writing at Stanford GSB, taught by Rachel Konrad with guest Glenn Kramon, Winter 2026. The agents and evals are mine; any mistakes in how I applied the course are mine too. If you use them, I'd love to hear how it goes: <a href="mailto:esthercs@stanford.edu">esthercs@stanford.edu</a>.</p></div>
+  </section>
+
+  <footer><span>Esther Suebsubanant</span><span><a href="/">esthercs.dev</a> · <a href="mailto:esthercs@stanford.edu">esthercs@stanford.edu</a></span></footer>
+</div>
+</body>
+</html>
