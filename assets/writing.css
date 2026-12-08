@@ -75,3 +75,23 @@
 .pill.usage{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
 .pill.outcome{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
 .art .status{margin-bottom:0}
+
+/* ---- Editorial overrides ---- */
+.art{--radius:4px}
+.art h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+.art h2::before{display:none}
+.art h3{font-family:var(--serif);font-weight:600}
+.art p{font-size:17.5px;line-height:1.7}
+.pagehero .sub{font-family:var(--sans);font-size:15px}
+.art .eyebrow{font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tldr{border-radius:0;border:0;border-left:3px solid var(--ink);background:var(--tint)}
+.callout,.callout.hot{border-radius:0;background:var(--tint);border:0;border-top:1px solid var(--ink)}
+.toc,.chart,.meter div,.score,.next a,.tbl{border-radius:4px}
+.tbl th{font-family:var(--sans);font-weight:700;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.tbl td.m{font-family:var(--sans);font-size:12px}
+.meter div::before{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--blue)}
+.next a:hover{box-shadow:none;border-color:var(--ink)}
+.score .grade{font-family:var(--serif);font-weight:600;border-radius:3px}
+.pill{font-family:var(--sans);font-size:11px;font-weight:600;border-radius:2px}
+.dl code{font-family:var(--code)}
+.meter div::before{position:static;display:block;font-size:24px;line-height:1.2;margin-bottom:6px}
